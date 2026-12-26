@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عندي أخت أصغر مني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7efe5;
+      --ink: #2c211b;
+      --pink: #e28da3;
+      --pink-dark: #c46881;
+      --mustard: #dfa83b;
+      --maroon: #7f2b3c;
+      --slate: #677985;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #23202a 0%, #111015 100%);
+      color: #fff;
+      font-family: 'Cairo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .stage-wrap {
+      width: min(92vw, 395px);
+      aspect-ratio: 9 / 16;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255,255,255,0.08);
+      position: relative;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .stage-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: radial-gradient(#000 1px, transparent 1px);
+      background-size: 4px 4px;
+      z-index: 20;
+    }
+
+    .progress-bar {
+      position: absolute;
+      top: 12px;
+      inset-inline: 12px;
+      display: flex;
+      gap: 4px;
+      z-index: 15;
+    }
+
+    .seg {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(44, 33, 27, 0.16);
+      overflow: hidden;
+    }
+
+    .seg.dark { background: rgba(255, 255, 255, 0.24); }
+
+    .seg > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: var(--ink);
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    .seg.dark > i { background: #fff; }
+
+    .scene {
+      width: 100%;
+      height: 100%;
+      padding: 46px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      transition: background 0.5s ease;
+    }
+
+    .scene.theme-cream  { background: linear-gradient(180deg, #faf4ec 0%, #f2e5d5 100%); color: var(--ink); }
+    .scene.theme-night  { background: linear-gradient(180deg, #1b2042 0%, #2d3461 68%, #222647 100%); color: #f8f1e7; }
+    .scene.theme-plum   { background: linear-gradient(180deg, #4b3d6d 0%, #342950 100%); color: #f8f1e7; }
+    .scene.theme-sunset { background: linear-gradient(180deg, #f3b98f 0%, #f7d9b5 48%, #d7e4c5 76%, #88a87b 100%); color: #2b211a; }
+
+    .scene-num {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.55;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .caption-box {
+      width: 100%;
+      min-height: 124px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6px 8px;
+      z-index: 5;
+    }
+
+    .caption {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+      font-size: clamp(24px, 6.2vw, 31px);
+      line-height: 1.55;
+      font-weight: 700;
+      animation: textReveal 0.65s cubic-bezier(.2,.8,.2,1) both;
+      text-wrap: balance;
+    }
+
+    .scene.theme-night .caption,
+    .scene.theme-plum .caption {
+      text-shadow: 0 3px 14px rgba(0,0,0,0.35);
+    }
+
+    .sub-tag {
+      margin-top: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.65);
+      color: var(--ink);
+      border: 1.5px solid rgba(44,33,27,0.12);
+      animation: popIn 0.5s 0.25s cubic-bezier(.2,1.4,.4,1) both;
+    }
+
+    .scene.theme-night .sub-tag,
+    .scene.theme-plum .sub-tag {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.22);
+    }
+
+    .art-frame {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      animation: artEnter 0.6s ease both;
+    }
+
+    .art-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .float-slow {
+      animation: floatY 3.2s ease-in-out infinite;
+    }
+
+    @keyframes textReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes artEnter {
+      from { opacity: 0; transform: scale(0.96) translateY(10px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.75); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 420px;
+    }
+
+    button {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #252430;
+      color: #fff;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); background: #353445; }
+    button.primary { background: var(--pink); color: #24151b; border-color: transparent; }
+    button.recording { background: #e11d48; color: #fff; border-color: transparent; }
+  </style>
+</head>
+<body>
+  <audio id="bgAudio" src="song.w.mov" loop preload="auto"></audio>
+
+  <div class="stage-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="scene theme-cream" id="scene">
+      <div class="caption-box">
+        <div class="scene-num" id="sceneNum"></div>
+        <div class="caption" id="caption"></div>
+        <div class="sub-tag" id="subTag"></div>
+      </div>
+      <div class="art-frame" id="artFrame"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="primary" id="playBtn">إيقاف مؤقت</button>
+    <button id="prevBtn">السابق</button>
+    <button id="nextBtn">التالي</button>
+    <button id="musicBtn">الموسيقى: تشغيل</button>
+    <button id="recBtn">تسجيل فيديو</button>
+  </div>
+
+  <script>
+    function sis(x, y, opts = {}) {
+      const {
+        scale = 1,
+        dress = "#e28da3",
+        hair = "#2b1d17",
+        skin = "#d9a784",
+        mood = "smile",
+        flip = false,
+        bun = false,
+        arms = "down"
+      } = opts;
+
+      const t = `translate(${x},${y}) scale(${flip ? -scale : scale},${scale})`;
+
+      const brows = {
+        smile: `<path d="M-16-24 Q-10-28 -4-24 M4-24 Q10-28 16-24" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+        smirk: `<path d="M-16-25 L-4-23 M4-25 Q10-29 16-24" stroke="${hair}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+        laugh: `<path d="M-16-26 Q-10-30 -4-26 M4-26 Q10-30 16-26" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+        worry: `<path d="M-16-22 Q-10-27 -4-26 M4-26 Q10-27 16-22" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+        angry: `<path d="M-17-27 L-4-22 M17-27 L4-22" stroke="${hair}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+        proud: `<path d="M-16-25 Q-10-28 -4-25 M4-25 Q10-28 16-25" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+        love:  `<path d="M-16-25 Q-10-29 -4-25 M4-25 Q10-29 16-25" stroke="${hair}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      }[mood] || "";
+
+      const eyes = mood === "laugh"
+        ? `<path d="M-14-16 Q-9-20 -4-16 M4-16 Q9-20 14-16" stroke="#231712" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+        : mood === "love"
+        ? `<text x="-14" y="-12" font-size="11" fill="#e11d48">♥</text><text x="4" y="-12" font-size="11" fill="#e11d48">♥</text>`
+        : `<circle cx="-9" cy="-16" r="3" fill="#231712"/><circle cx="9" cy="-16" r="3" fill="#231712"/>
+           <circle cx="-8" cy="-17" r="1" fill="#fff"/><circle cx="10" cy="-17" r="1" fill="#fff"/>`;
+
+      const mouth = {
+        smile: `<path d="M-7-4 Q0 3 7-4" stroke="#2b1d17" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+        smirk: `<path d="M-6-4 Q2-1 8-7" stroke="#2b1d17" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+        laugh: `<path d="M-9-6 Q0 8 9-6 Z" fill="#8f2d3e" stroke="#2b1d17" stroke-width="2"/>`,
+        worry: `<path d="M-7-2 Q0-6 7-2" stroke="#2b1d17" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+        angry: `<path d="M-7 0 Q0-5 7 0" stroke="#2b1d17" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+        proud: `<path d="M-6-4 Q0 1 6-4" stroke="#2b1d17" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+        love:  `<path d="M-7-4 Q0 4 7-4" stroke="#2b1d17" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+      }[mood] || "";
+
+      const hairBack = bun
+        ? `<circle cx="0" cy="-42" r="13" fill="${hair}"/><path d="M-30-14 C-32-44 32-44 30-14 C32 14 26 26 20 30 L-20 30 C-26 26 -32 14 -30-14Z" fill="${hair}"/>`
+        : `<path d="M-31-12 C-33-45 33-45 31-12 C34 22 36 46 28 56 L-28 56 C-36 46 -34 22 -31-12Z" fill="${hair}"/>`;
+
+      const armPaths = {
+        down: `<path d="M-28 24 C-38 48 -36 74 -30 92" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>
+               <path d="M28 24 C38 48 36 74 30 92" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>`,
+        wave: `<path d="M-28 24 C-38 48 -36 74 -30 92" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>
+               <path d="M28 24 C44 10 52-8 46-24" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>`,
+        hip:  `<path d="M-28 24 C-46 44 -42 64 -26 70" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>
+               <path d="M28 24 C46 44 42 64 26 70" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>`,
+        point:`<path d="M-28 24 C-38 48 -36 74 -30 92" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>
+               <path d="M28 24 C46 20 62 10 74 2" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>`,
+        hug:  `<path d="M-26 26 C-6 42 18 46 34 38" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/>`
+      }[arms] || "";
+
+      return `
+        <g transform="${t}">
+          ${hairBack}
+          ${armPaths}
+          <path d="M-26 22 Q0 14 26 22 L42 138 Q0 146 -42 138 Z" fill="${dress}"/>
+          <path d="M-26 22 Q0 30 26 22 L28 34 Q0 42 -28 34 Z" fill="rgba(255,255,255,0.18)"/>
+          <rect x="-8" y="8" width="16" height="18" rx="6" fill="${skin}"/>
+          <ellipse cx="0" cy="-12" rx="25" ry="27" fill="${skin}"/>
+          <ellipse cx="-14" cy="-6" rx="5.5" ry="3.2" fill="#e57373" opacity="0.35"/>
+          <ellipse cx="14" cy="-6" rx="5.5" ry="3.2" fill="#e57373" opacity="0.35"/>
+          <path d="M-25-20 C-14-36 14-36 25-20 C16-26 -16-26 -25-20 Z" fill="${hair}"/>
+          <path d="M-26-16 Q-12-30 2-20 Q14-28 26-14 C24-34 -24-34 -26-16Z" fill="${hair}"/>
+          ${brows}
+          ${eyes}
+          ${mouth}
+        </g>
+      `;
+    }
+
+    const SCENES = [
+      {
+        text: "عندي أخت أصغر مني يعني شنو؟",
+        sub: "حكاية كل يوم",
+        theme: "theme-cream",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <ellipse cx="180" cy="318" rx="135" ry="16" fill="#2c211b" opacity="0.08"/>
+            <g class="float-slow">
+              <circle cx="180" cy="64" r="24" fill="#fff" stroke="#2c211b" stroke-width="2.5"/>
+              <text x="180" y="73" text-anchor="middle" font-size="26" font-weight="800" fill="#c46881">؟</text>
+            </g>
+            ${sis(128, 178, { dress: "#e28da3", mood: "smile", scale: 1.05, arms: "wave" })}
+            ${sis(234, 194, { dress: "#dfa83b", hair: "#3b261d", mood: "smirk", scale: 0.93, flip: true, bun: true, arms: "hip" })}
+          </svg>`
+      },
+      {
+        text: "يعني نتعارك الصبح ونتعشى سوا بالليل",
+        sub: "الصلح يجي ويّ الأكل",
+        theme: "theme-night",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <circle cx="52" cy="54" r="20" fill="#fbe7a1"/>
+            <circle cx="60" cy="48" r="18" fill="#1f254a"/>
+            <circle cx="290" cy="44" r="3" fill="#fff" opacity="0.8"/>
+            <circle cx="250" cy="70" r="2" fill="#fff" opacity="0.7"/>
+            <circle cx="120" cy="36" r="2.2" fill="#fff" opacity="0.6"/>
+            <g class="float-slow">
+              <rect x="115" y="48" width="130" height="36" rx="18" fill="#fff" />
+              <text x="180" y="72" text-anchor="middle" font-family="Cairo" font-size="14" font-weight="700" fill="#2c211b">آخر قطعة إليّ!</text>
+            </g>
+            ${sis(108, 176, { dress: "#e28da3", mood: "angry", scale: 0.98, arms: "point" })}
+            ${sis(252, 186, { dress: "#dfa83b", hair: "#3b261d", mood: "smirk", scale: 0.9, flip: true, bun: true })}
+            <rect x="35" y="250" width="290" height="16" rx="8" fill="#9a6b48"/>
+            <rect x="46" y="266" width="268" height="94" fill="#6f4a30"/>
+            <ellipse cx="180" cy="248" rx="46" ry="12" fill="#fff"/>
+            <polygon points="180,224 156,248 204,248" fill="#f3b64b" stroke="#c86b24" stroke-width="2"/>
+            <circle cx="174" cy="241" r="3.5" fill="#c0392b"/>
+            <circle cx="188" cy="243" r="3.2" fill="#c0392b"/>
+          </svg>`
+      },
+      {
+        text: "يعني نظرة وحدة ونفهم السالفة كلها",
+        sub: "اتصال عن بُعد",
+        theme: "theme-cream",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <ellipse cx="180" cy="322" rx="145" ry="16" fill="#2c211b" opacity="0.08"/>
+            <path d="M126 146 Q180 112 234 146" stroke="#c46881" stroke-width="3" stroke-dasharray="6 6" fill="none"/>
+            <g class="float-slow">
+              <rect x="130" y="72" width="100" height="32" rx="16" fill="#2c211b"/>
+              <text x="180" y="93" text-anchor="middle" font-family="Cairo" font-size="13" font-weight="700" fill="#fff">فهمتيني؟ 😂</text>
+            </g>
+            ${sis(102, 182, { dress: "#e28da3", mood: "smirk", scale: 1.02 })}
+            ${sis(182, 198, { dress: "#7d6796", hair: "#4a3328", mood: "proud", scale: 0.78, bun: true })}
+            ${sis(258, 188, { dress: "#dfa83b", hair: "#3b261d", mood: "smirk", scale: 0.94, flip: true })}
+          </svg>`
+      },
+      {
+        text: "يعني ضحكة بوقت الغلط وأمي تباوعلنا",
+        sub: "ممنوع الضحك",
+        theme: "theme-cream",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <ellipse cx="180" cy="324" rx="145" ry="15" fill="#2c211b" opacity="0.08"/>
+            <g class="float-slow">
+              <rect x="200" y="48" width="128" height="36" rx="18" fill="#7f2b3c"/>
+              <text x="264" y="72" text-anchor="middle" font-family="Cairo" font-size="14" font-weight="700" fill="#fff">شكو يضحّك؟</text>
+            </g>
+            ${sis(92, 188, { dress: "#e28da3", mood: "laugh", scale: 0.96 })}
+            ${sis(168, 196, { dress: "#dfa83b", hair: "#3b261d", mood: "laugh", scale: 0.88, bun: true })}
+            ${sis(268, 174, { dress: "#7f2b3c", hair: "#1f1512", mood: "angry", scale: 1.08, flip: true, arms: "hip" })}
+          </svg>`
+      },
+      {
+        text: "يعني تاخذ رأيي بلبسها وتلبس عكسه",
+        sub: "كل مرة نفس السيناريو",
+        theme: "theme-cream",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <rect x="148" y="44" width="64" height="240" rx="32" fill="#d9edf2" stroke="#9a6b48" stroke-width="6"/>
+            <line x1="164" y1="74" x2="196" y2="108" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+            <g class="float-slow">
+              <rect x="208" y="54" width="124" height="34" rx="17" fill="#fff" stroke="#2c211b" stroke-width="2"/>
+              <text x="270" y="76" text-anchor="middle" font-family="Cairo" font-size="13" font-weight="700" fill="#2c211b">راح ألبس الثاني!</text>
+            </g>
+            ${sis(84, 184, { dress: "#e28da3", mood: "worry", scale: 0.98, arms: "hip" })}
+            ${sis(270, 190, { dress: "#dfa83b", hair: "#3b261d", mood: "proud", scale: 0.95, flip: true, bun: true })}
+          </svg>`
+      },
+      {
+        text: "يعني أسرار لو طلعت نروح بيها ثنيننا",
+        sub: "الصندوق الأسود",
+        theme: "theme-plum",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <g class="float-slow" transform="translate(180,68)">
+              <path d="M-14 0 v-12 a14 14 0 0 1 28 0 v12" stroke="#fbe7a1" stroke-width="5" fill="none"/>
+              <rect x="-22" y="-2" width="44" height="34" rx="8" fill="#fbe7a1"/>
+              <circle cx="0" cy="14" r="4" fill="#342950"/>
+            </g>
+            <text x="180" y="132" text-anchor="middle" font-family="Cairo" font-size="14" font-weight="700" fill="#fbe7a1">بيننا للأبد 🤫</text>
+            ${sis(132, 196, { dress: "#e28da3", mood: "smirk", scale: 1.0, arms: "hug" })}
+            ${sis(226, 202, { dress: "#dfa83b", hair: "#3b261d", mood: "smirk", scale: 0.94, flip: true, bun: true })}
+          </svg>`
+      },
+      {
+        text: "يعني أني أنتقدها عادي بس غيري لا",
+        sub: "خط أحمر",
+        theme: "theme-cream",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <ellipse cx="180" cy="324" rx="145" ry="15" fill="#2c211b" opacity="0.08"/>
+            <g class="float-slow">
+              <rect x="66" y="48" width="128" height="36" rx="18" fill="#c46881"/>
+              <text x="130" y="72" text-anchor="middle" font-family="Cairo" font-size="14" font-weight="700" fill="#fff">إلا أختي عاد!</text>
+            </g>
+            ${sis(154, 178, { dress: "#e28da3", mood: "angry", scale: 1.06, arms: "point" })}
+            ${sis(86, 198, { dress: "#dfa83b", hair: "#3b261d", mood: "proud", scale: 0.88, bun: true })}
+            ${sis(278, 192, { dress: "#677985", hair: "#2b2b2b", mood: "worry", scale: 0.92, flip: true })}
+          </svg>`
+      },
+      {
+        text: "يعني أخاف عليها أكثر من ما أقول لها",
+        sub: "رسائل ما تخلص",
+        theme: "theme-night",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <circle cx="60" cy="54" r="18" fill="#fbe7a1"/>
+            <circle cx="68" cy="48" r="16" fill="#1e2446"/>
+            <g class="float-slow">
+              <rect x="190" y="48" width="132" height="34" rx="17" fill="#fff"/>
+              <text x="256" y="70" text-anchor="middle" font-family="Cairo" font-size="13.5" font-weight="700" fill="#2c211b">وصلتي؟</text>
+              <rect x="208" y="92" width="114" height="34" rx="17" fill="#fff"/>
+              <text x="265" y="114" text-anchor="middle" font-family="Cairo" font-size="13.5" font-weight="700" fill="#2c211b">ردّي عليّ</text>
+              <rect x="176" y="136" width="146" height="34" rx="17" fill="#e28da3"/>
+              <text x="249" y="158" text-anchor="middle" font-family="Cairo" font-size="13.5" font-weight="700" fill="#fff">لا تطولين بالرجعة</text>
+            </g>
+            ${sis(112, 186, { dress: "#e28da3", mood: "worry", scale: 1.08 })}
+            <rect x="128" y="218" width="24" height="40" rx="5" fill="#1f2937" stroke="#fff" stroke-width="1.5"/>
+            <rect x="132" y="223" width="16" height="28" rx="2" fill="#93c5fd"/>
+          </svg>`
+      },
+      {
+        text: "يعني فرحتي ما تكمل إلا لمن أقول لها أول",
+        sub: "أول خبر، أول فرحة",
+        theme: "theme-cream",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <circle cx="80" cy="70" r="6" fill="#e28da3"/>
+            <circle cx="280" cy="64" r="6" fill="#dfa83b"/>
+            <circle cx="140" cy="48" r="5" fill="#7d6796"/>
+            <circle cx="220" cy="52" r="5" fill="#c46881"/>
+            <g class="float-slow">
+              <rect x="114" y="64" width="132" height="36" rx="18" fill="#dfa83b"/>
+              <text x="180" y="88" text-anchor="middle" font-family="Cairo" font-size="14" font-weight="700" fill="#2c211b">أول خبر إلج 🎉</text>
+            </g>
+            ${sis(126, 186, { dress: "#e28da3", mood: "love", scale: 1.02, arms: "wave" })}
+            ${sis(234, 194, { dress: "#dfa83b", hair: "#3b261d", mood: "laugh", scale: 0.94, flip: true, bun: true, arms: "wave" })}
+          </svg>`
+      },
+      {
+        text: "يعني لو خيروني راح أختارها دائماً",
+        sub: "بدون أي تفكير",
+        theme: "theme-plum",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <g class="float-slow">
+              <text x="180" y="96" text-anchor="middle" font-size="64" fill="#f472b6">♥</text>
+            </g>
+            ${sis(132, 194, { dress: "#e28da3", mood: "love", scale: 1.04, arms: "hug" })}
+            ${sis(224, 198, { dress: "#dfa83b", hair: "#3b261d", mood: "love", scale: 0.96, flip: true, bun: true })}
+          </svg>`
+      },
+      {
+        text: "عندي أخت صغيرة يعني عمري ما كنت لحالي",
+        sub: "أحلى نعمة بالدنيا",
+        theme: "theme-sunset",
+        svg: `
+          <svg viewBox="0 0 360 360">
+            <circle cx="180" cy="148" r="56" fill="#fff2cc" opacity="0.9"/>
+            <path d="M0 280 Q90 245 180 278 T360 274 L360 360 L0 360 Z" fill="#8fb381"/>
+            <path d="M0 302 Q120 280 240 306 T360 296 L360 360 L0 360 Z" fill="#6f9464"/>
+            <g class="float-slow">
+              <text x="180" y="72" text-anchor="middle" font-family="Cairo" font-size="16" font-weight="800" fill="#7f2b3c">سوا للأبد ❤️</text>
+            </g>
+            ${sis(138, 190, { dress: "#e28da3", mood: "smile", scale: 1.04, arms: "hug" })}
+            ${sis(218, 198, { dress: "#dfa83b", hair: "#3b261d", mood: "smile", scale: 0.95, flip: true, bun: true })}
+          </svg>`
+      }
+    ];
+
+    const SCENE_MS = 5200;
+    let index = 0;
+    let elapsed = 0;
+    let playing = true;
+    let lastTime = performance.now();
+
+    const progressBar = document.getElementById("progressBar");
+    const sceneEl = document.getElementById("scene");
+    const sceneNumEl = document.getElementById("sceneNum");
+    const captionEl = document.getElementById("caption");
+    const subTagEl = document.getElementById("subTag");
+    const artFrameEl = document.getElementById("artFrame");
+
+    SCENES.forEach(() => {
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      seg.innerHTML = "<i></i>";
+      progressBar.appendChild(seg);
+    });
+
+    function renderScene(i) {
+      const s = SCENES[i];
+      const isDark = s.theme === "theme-night" || s.theme === "theme-plum";
+
+      sceneEl.className = `scene ${s.theme}`;
+      progressBar.querySelectorAll(".seg").forEach(seg => {
+        seg.classList.toggle("dark", isDark);
+      });
+
+      captionEl.style.animation = "none";
+      subTagEl.style.animation = "none";
+      artFrameEl.style.animation = "none";
+      void captionEl.offsetWidth;
+
+      sceneNumEl.textContent = `${i + 1} / ${SCENES.length}`;
+      captionEl.textContent = s.text;
+      subTagEl.textContent = s.sub;
+      artFrameEl.innerHTML = s.svg;
+
+      captionEl.style.animation = "textReveal 0.65s cubic-bezier(.2,.8,.2,1) both";
+      subTagEl.style.animation = "popIn 0.5s 0.2s cubic-bezier(.2,1.4,.4,1) both";
+      artFrameEl.style.animation = "artEnter 0.6s ease both";
+    }
+
+    function tick(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+
+      if (playing) {
+        elapsed += dt;
+        if (elapsed >= SCENE_MS) {
+          elapsed = 0;
+          index = (index + 1) % SCENES.length;
+          renderScene(index);
+        }
+      }
+
+      const segs = progressBar.querySelectorAll(".seg > i");
+      segs.forEach((bar, i) => {
+        if (i < index) bar.style.width = "100%";
+        else if (i === index) bar.style.width = `${Math.min(100, (elapsed / SCENE_MS) * 100)}%`;
+        else bar.style.width = "0%";
+      });
+
+      requestAnimationFrame(tick);
+    }
+
+    // تشغيل ملف song.w.mov مع بديل احتياطي عبر Web Audio API
+    const bgAudio = document.getElementById("bgAudio");
+    const musicBtn = document.getElementById("musicBtn");
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicOn = false;
+    let useFallbackSynth = false;
+    const chordProgression = [
+      [261.63, 329.63, 392.00],
+      [220.00, 261.63, 329.63],
+      [174.61, 220.00, 261.63],
+      [196.00, 246.94, 293.66]
+    ];
+    let cIdx = 0;
+
+    function playNote(freq, delay, dur, vol) {
+      const t = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    }
+
+    function startFallbackSynth() {
+      useFallbackSynth = true;
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const playBar = () => {
+        const chord = chordProgression[cIdx % chordProgression.length];
+        playNote(chord[0] / 2, 0, 1.8, 0.045);
+        playNote(chord[0], 0.25, 1.2, 0.03);
+        playNote(chord[1], 0.65, 1.1, 0.03);
+        playNote(chord[2], 1.05, 1.2, 0.035);
+        cIdx++;
+      };
+      playBar();
+      musicTimer = setInterval(playBar, 1800);
+    }
+
+    async function toggleMusic() {
+      if (!musicOn) {
+        musicOn = true;
+        musicBtn.textContent = "الموسيقى: إيقاف";
+        if (useFallbackSynth) {
+          startFallbackSynth();
+          return;
+        }
+        try {
+          await bgAudio.play();
+        } catch {
+          startFallbackSynth();
+        }
+      } else {
+        musicOn = false;
+        musicBtn.textContent = "الموسيقى: تشغيل";
+        bgAudio.pause();
+        clearInterval(musicTimer);
+      }
+    }
+
+    bgAudio.addEventListener("error", () => {
+      useFallbackSynth = true;
+      if (musicOn) startFallbackSynth();
+    });
+
+    let recorder = null;
+    let chunks = [];
+
+    async function toggleRecord() {
+      const btn = document.getElementById("recBtn");
+      if (!recorder) {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          alert("متصفحك لا يدعم التسجيل المباشر؛ يمكنك استخدام تسجيل الشاشة المدمج.");
+          return;
+        }
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: musicOn });
+        recorder = new MediaRecorder(stream);
+        chunks = [];
+        recorder.ondataavailable = e => chunks.push(e.data);
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "little-sister-reel.webm";
+          a.click();
+          recorder = null;
+          btn.textContent = "تسجيل فيديو";
+          btn.classList.remove("recording");
+        };
+        recorder.start();
+        btn.textContent = "إيقاف وحفظ";
+        btn.classList.add("recording");
+      } else {
+        recorder.stop();
+      }
+    }
+
+    document.getElementById("playBtn").onclick = (e) => {
+      playing = !playing;
+      e.target.textContent = playing ? "إيقاف مؤقت" : "تشغيل";
+      if (!playing) bgAudio.pause();
+      else if (musicOn && !useFallbackSynth) bgAudio.play().catch(() => {});
+    };
+    document.getElementById("prevBtn").onclick = () => {
+      index = (index - 1 + SCENES.length) % SCENES.length;
+      elapsed = 0;
+      renderScene(index);
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      index = (index + 1) % SCENES.length;
+      elapsed = 0;
+      renderScene(index);
+    };
+    musicBtn.onclick = toggleMusic;
+    document.getElementById("recBtn").onclick = toggleRecord;
+
+    renderScene(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
